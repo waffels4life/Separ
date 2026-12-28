@@ -1,0 +1,37 @@
+@use '../abstracts/variables' as *;
+
+body {
+  font-family: $font-body;
+  color: $color-text;
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+button,
+input,
+label {
+  font-family: $font-heading;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+h2 {
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+}
+
+p {
+  color: $color-text-secondary;
+}
