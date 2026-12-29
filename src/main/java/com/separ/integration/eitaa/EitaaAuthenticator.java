@@ -1,7 +1,7 @@
 package com.separ.integration.eitaa;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.separ.identity.instructor.Instructor;
 import com.separ.identity.instructor.InstructorRegistrationService;
 import org.springframework.stereotype.Service;
@@ -46,16 +46,16 @@ public class EitaaAuthenticator {
         if (id == null || !id.isIntegralNumber() || id.bigIntegerValue().signum() <= 0) {
             throw new EitaaDataVerifier.InvalidDataException("Eitaa user ID is invalid.");
         }
-        if (firstName == null || !firstName.isTextual() || firstName.asText().isBlank()) {
+        if (firstName == null || !firstName.isString() || firstName.asString().isBlank()) {
             throw new EitaaDataVerifier.InvalidDataException("Eitaa user name is missing.");
         }
 
         String externalUserId = id.bigIntegerValue().toString();
-        String displayName = firstName.asText().strip();
+        String displayName = firstName.asString().strip();
 
         JsonNode lastName = user.get("last_name");
-        if (lastName != null && lastName.isTextual() && !lastName.asText().isBlank()) {
-            displayName += " " + lastName.asText().strip();
+        if (lastName != null && lastName.isString() && !lastName.asString().isBlank()) {
+            displayName += " " + lastName.asString().strip();
         }
 
         return registrationService.registerOrFind(
