@@ -9,6 +9,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -31,7 +32,7 @@ public final class EitaaDataVerifier {
         }
 
         this.maxAge = maxAge;
-        this.clock = clock;
+        this.clock = Objects.requireNonNull(clock, "clock must not be null.");
         this.secretKey = hmac(
                 "WebAppData".getBytes(StandardCharsets.UTF_8),
                 appToken
