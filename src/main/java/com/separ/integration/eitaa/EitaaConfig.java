@@ -15,7 +15,7 @@ public class EitaaConfig {
     private String appToken;
 
     @NotNull
-    private Duration maxAge = Duration.ofMinutes(5);
+    private Duration maxAge = Duration.ofHours(1);
 
     public String getAppToken() {
         return appToken;
