@@ -1,4 +1,5 @@
 import '../styles/main.scss';
+import { loginWithEitaa } from './eitaa-auth';
 
 const app = document.querySelector<HTMLDivElement>('#app');
 
@@ -19,7 +20,7 @@ app.innerHTML = `
         <a href="#features">امکانات</a>
       </nav>
 
-      <a class="button button--outline header-login" href="#instructor">ورود استاد</a>
+      <a class="button button--outline header-login" href="#instructor" data-eitaa-login>ورود استاد</a>
     </header>
 
     <main>
@@ -32,7 +33,7 @@ app.innerHTML = `
             همه‌چیز مرتب، در یک جا.
           </p>
           <div class="hero-actions">
-            <a class="button button--primary" href="#instructor">شروع کار با سپار <span aria-hidden="true">←</span></a>
+            <a class="button button--primary" href="#instructor" data-eitaa-login>شروع کار با سپار <span aria-hidden="true">←</span></a>
             <a class="text-link" href="#how-it-works">ببینید چطور کار می‌کند</a>
           </div>
           <div class="hero-note">
@@ -95,10 +96,31 @@ app.innerHTML = `
 
       <section class="closing-section" id="instructor">
         <div><span class="eyebrow">یک شروع مرتب</span><h2>پروژه بعدی را<br /><em>با سپار شروع کنید.</em></h2></div>
-        <a class="button button--light" href="mailto:hello@separ.app">ورود استاد <span aria-hidden="true">←</span></a>
+        <a class="button button--light" href="#instructor" data-eitaa-login>ورود استاد <span aria-hidden="true">←</span></a>
       </section>
     </main>
 
     <footer class="site-footer"><a class="brand brand--footer" href="#"><span class="brand-mark">س</span><span class="brand-name">سپار</span></a><span>راهی آرام‌تر برای مدیریت تحویل پروژه‌ها.</span><span>© سپار</span></footer>
   </div>
 `;
+
+
+const loginButtons = document.querySelectorAll<HTMLAnchorElement>('[data-eitaa-login]');
+
+loginButtons.forEach((button) => {
+  button.addEventListener('click', async (event) => {
+    event.preventDefault();
+    button.setAttribute('aria-busy', 'true');
+
+    try {
+      const instructor = await loginWithEitaa();
+      button.textContent = `خوش آمدید، ${instructor.fullName}`;
+    } catch (error: unknown) {
+      window.alert(error instanceof Error ? error.message : 'ورود به سپار انجام نشد.');
+    } finally {
+      button.removeAttribute('aria-busy');
+    }
+  });
+});
+
+window.Eitaa?.WebApp?.ready();

@@ -15,5 +15,17 @@ spring:
   flyway:
     enabled: true
 
+separ:
+  eitaa:
+    app-token: ${EITAA_APP_TOKEN}
+    max-age: 1h
+
 server:
   port: 8080
+  servlet:
+    session:
+      timeout: 12h
+      cookie:
+        http-only: true
+        secure: ${SESSION_COOKIE_SECURE:false}
+        same-site: lax
