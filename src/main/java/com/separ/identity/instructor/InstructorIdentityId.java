@@ -1,7 +1,10 @@
 package com.separ.identity.instructor;
 
+import com.separ.identity.authentication.IdentityProvider;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -9,25 +12,28 @@ import java.util.Objects;
 @Embeddable
 public class InstructorIdentityId implements Serializable {
 
-    @Column(name = "instructor_id")
+    private static final long serialVersionUID = 1L;
+
+    @Column(name = "instructor_id", nullable = false)
     private Long instructorId;
 
-    @Column(name = "provider", length = 30)
-    private String provider;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "provider", nullable = false, length = 30)
+    private IdentityProvider provider;
 
     protected InstructorIdentityId() {
     }
 
-    public InstructorIdentityId(Long instructorId, String provider) {
-        this.instructorId = instructorId;
-        this.provider = provider;
+    public InstructorIdentityId(Long instructorId, IdentityProvider provider) {
+        this.instructorId = Objects.requireNonNull(instructorId, "instructorId must not be null.");
+        this.provider = Objects.requireNonNull(provider, "provider must not be null.");
     }
 
     public Long getInstructorId() {
         return instructorId;
     }
 
-    public String getProvider() {
+    public IdentityProvider getProvider() {
         return provider;
     }
 
@@ -37,7 +43,7 @@ public class InstructorIdentityId implements Serializable {
         if (!(object instanceof InstructorIdentityId that)) return false;
 
         return Objects.equals(instructorId, that.instructorId)
-                && Objects.equals(provider, that.provider);
+                && provider == that.provider;
     }
 
     @Override
