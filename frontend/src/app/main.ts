@@ -1,11 +1,76 @@
 import '../styles/main.scss';
 import { loginWithEitaa } from './eitaa-auth';
 import { renderDashboard } from './dashboard';
+import { loginWithDevelopmentMock } from './dev-auth';
 
 const app = document.querySelector<HTMLDivElement>('#app');
 
 if (!app) {
   throw new Error('Application root element not found.');
+}
+
+const developmentLoginButton = import.meta.env.DEV
+  ? '<button class="button button--outline" type="button" data-development-login>ورود آزمایشی</button>'
+  : '';
+
+interface PublicAssignment {
+  title: string;
+  description: string | null;
+  deadline: string;
+  maxScore: number;
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[character] ?? character);
+}
+
+async function renderPublicAssignment(shareToken: string): Promise<void> {
+  app!.innerHTML = '<main class="public-assignment"><p>در حال دریافت اطلاعات تکلیف...</p></main>';
+
+  try {
+    const response = await fetch(`/api/public/assignments/${encodeURIComponent(shareToken)}`);
+    if (!response.ok) {
+      throw new Error(response.status === 404 ? 'این لینک معتبر نیست یا تکلیف غیرفعال شده است.' : 'دریافت اطلاعات تکلیف انجام نشد.');
+    }
+
+    const assignment = await response.json() as PublicAssignment;
+    const deadline = new Intl.DateTimeFormat('fa-IR', {
+      dateStyle: 'long',
+      timeStyle: 'short',
+    }).format(new Date(assignment.deadline));
+
+    app!.innerHTML = `
+      <main class="public-assignment">
+        <a class="brand" href="/" aria-label="سپار"><span class="brand-mark">س</span><span class="brand-name">سپار</span></a>
+        <section class="workflow-card public-assignment-card">
+          <span class="eyebrow">اطلاعات تکلیف</span>
+          <h1>${escapeHtml(assignment.title)}</h1>
+          ${assignment.description ? `<p>${escapeHtml(assignment.description)}</p>` : ''}
+          <dl>
+            <div><dt>مهلت تحویل</dt><dd>${escapeHtml(deadline)}</dd></div>
+            <div><dt>حداکثر نمره</dt><dd>${escapeHtml(String(assignment.maxScore))}</dd></div>
+          </dl>
+          <p class="dashboard-footnote">برای ارسال فایل، ادامهٔ فرایند از طریق حساب دانشجویی ایتا در دسترس خواهد بود.</p>
+        </section>
+      </main>
+    `;
+  } catch (error: unknown) {
+    app!.innerHTML = `
+      <main class="public-assignment">
+        <a class="brand" href="/" aria-label="سپار"><span class="brand-mark">س</span><span class="brand-name">سپار</span></a>
+        <section class="workflow-card public-assignment-card">
+          <h1>دسترسی به تکلیف ممکن نیست.</h1>
+          <p>${escapeHtml(error instanceof Error ? error.message : 'خطای نامشخص')}</p>
+        </section>
+      </main>
+    `;
+  }
 }
 
 app.innerHTML = `
@@ -22,6 +87,7 @@ app.innerHTML = `
       </nav>
 
       <a class="button button--outline header-login" href="#instructor" data-eitaa-login>ورود استاد</a>
+      ${developmentLoginButton}
     </header>
 
     <main>
@@ -106,22 +172,44 @@ app.innerHTML = `
 `;
 
 
-const loginButtons = document.querySelectorAll<HTMLAnchorElement>('[data-eitaa-login]');
+const publicAssignmentMatch = window.location.pathname.match(/^\/assignment\/([A-Za-z0-9_-]+)\/?$/);
 
-loginButtons.forEach((button) => {
-  button.addEventListener('click', async (event) => {
-    event.preventDefault();
-    button.setAttribute('aria-busy', 'true');
+if (publicAssignmentMatch) {
+  void renderPublicAssignment(publicAssignmentMatch[1]);
+} else {
+  const loginButtons = document.querySelectorAll<HTMLAnchorElement>('[data-eitaa-login]');
+
+  loginButtons.forEach((button) => {
+    button.addEventListener('click', async (event) => {
+      event.preventDefault();
+      button.setAttribute('aria-busy', 'true');
+
+      try {
+        const instructor = await loginWithEitaa();
+        renderDashboard(instructor);
+      } catch (error: unknown) {
+        window.alert(error instanceof Error ? error.message : 'ورود به سپار انجام نشد.');
+      } finally {
+        button.removeAttribute('aria-busy');
+      }
+    });
+  });
+
+
+  const developmentLogin = document.querySelector<HTMLButtonElement>('[data-development-login]');
+
+  developmentLogin?.addEventListener('click', async () => {
+    developmentLogin.disabled = true;
 
     try {
-      const instructor = await loginWithEitaa();
+      const instructor = await loginWithDevelopmentMock();
       renderDashboard(instructor);
     } catch (error: unknown) {
-      window.alert(error instanceof Error ? error.message : 'ورود به سپار انجام نشد.');
+      window.alert(error instanceof Error ? error.message : 'ورود آزمایشی انجام نشد.');
     } finally {
-      button.removeAttribute('aria-busy');
+      developmentLogin.disabled = false;
     }
   });
-});
+}
 
 window.Eitaa?.WebApp?.ready();
