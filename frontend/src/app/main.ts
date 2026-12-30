@@ -1,5 +1,6 @@
 import '../styles/main.scss';
 import { loginWithEitaa } from './eitaa-auth';
+import { renderDashboard } from './dashboard';
 
 const app = document.querySelector<HTMLDivElement>('#app');
 
@@ -114,7 +115,7 @@ loginButtons.forEach((button) => {
 
     try {
       const instructor = await loginWithEitaa();
-      button.textContent = `خوش آمدید، ${instructor.fullName}`;
+      renderDashboard(instructor);
     } catch (error: unknown) {
       window.alert(error instanceof Error ? error.message : 'ورود به سپار انجام نشد.');
     } finally {
