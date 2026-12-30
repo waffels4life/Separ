@@ -54,6 +54,15 @@ public class AssignmentService {
         return assignmentRepository.save(assignment);
     }
 
+    @Transactional(readOnly = true)
+    public Assignment findPublicAssignment(String shareToken) {
+        return assignmentRepository.findByShareTokenAndActiveTrue(shareToken)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Assignment was not found."
+                ));
+    }
+
     private static void validateMaxScore(BigDecimal maxScore) {
         if (maxScore == null
                 || maxScore.compareTo(BigDecimal.ZERO) <= 0
