@@ -166,7 +166,7 @@ app.innerHTML = `
 `;
 
 
-const publicAssignmentMatch = window.location.pathname.match(/^\\/assignment\\/([A-Za-z0-9_-]+)\\/?$/);
+const publicAssignmentMatch = window.location.pathname.match(/^\/assignment\/([A-Za-z0-9_-]+)\/?$/);
 
 if (publicAssignmentMatch) {
   void renderPublicAssignment(publicAssignmentMatch[1]);
