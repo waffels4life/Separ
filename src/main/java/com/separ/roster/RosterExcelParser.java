@@ -25,8 +25,6 @@ public class RosterExcelParser {
     private static final Pattern PHONE_PATTERN = Pattern.compile("989[0-9]{9}");
     private static final String[] HEADERS = {"name", "student_number", "phone"};
 
-    private final DataFormatter formatter = new DataFormatter(Locale.ROOT);
-
     public List<ParsedStudent> parse(MultipartFile file) {
         validateFile(file);
 
@@ -38,7 +36,9 @@ public class RosterExcelParser {
             var sheet = workbook.getSheetAt(0);
             validateHeader(sheet.getRow(0));
 
+            DataFormatter formatter = new DataFormatter(Locale.ROOT);
             List<ParsedStudent> students = new ArrayList<>();
+            int nonEmptyRows = 0;
             List<RowError> errors = new ArrayList<>();
             Set<String> studentNumbers = new HashSet<>();
             Set<String> phoneNumbers = new HashSet<>();
@@ -53,7 +53,8 @@ public class RosterExcelParser {
                     continue;
                 }
 
-                if (students.size() >= MAX_STUDENTS) {
+                nonEmptyRows++;
+                if (nonEmptyRows > MAX_STUDENTS) {
                     throw new RosterFileException("The roster cannot contain more than 500 students.");
                 }
 
