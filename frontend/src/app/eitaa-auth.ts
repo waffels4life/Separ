@@ -1,3 +1,5 @@
+import type { Instructor } from './types';
+
 interface EitaaWebApp {
   readonly initData?: string;
   ready(): void;
@@ -11,12 +13,7 @@ declare global {
   }
 }
 
-interface MeResponse {
-  id: number;
-  fullName: string;
-}
-
-export async function loginWithEitaa(): Promise<MeResponse> {
+export async function loginWithEitaa(): Promise<Instructor> {
   const initData = window.Eitaa?.WebApp?.initData;
 
   if (!initData) {
@@ -39,5 +36,5 @@ export async function loginWithEitaa(): Promise<MeResponse> {
     throw new Error('ارتباط با سرور سپار برقرار نشد.');
   }
 
-  return (await response.json()) as MeResponse;
+  return (await response.json()) as Instructor;
 }
