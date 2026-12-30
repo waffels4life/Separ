@@ -22,7 +22,7 @@ class RosterExcelParserTest {
         MockMultipartFile file = workbookFile(workbook -> {
             Row row = workbook.getSheetAt(0).createRow(1);
             row.createCell(0).setCellValue("  Arsam  ");
-            row.createCell(1).setCellValue("۰۰۱۲۳");
+            row.createCell(1).setCellValue("۰۰۱٢۳");
             row.createCell(2).setCellValue("۰۹۱۲۱۲۳۴۵۶۷");
         });
 
