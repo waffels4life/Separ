@@ -88,7 +88,7 @@ public class RosterExcelParser {
                 if (!formulas[0]) {
                     if (name == null || name.isBlank()) {
                         errors.add(new RowError(excelRow, "name", "REQUIRED"));
-                    } else if (name.length() > 150) {
+                    } else if (name.codePointCount(0, name.length()) > 150) {
                         errors.add(new RowError(excelRow, "name", "TOO_LONG"));
                     }
                 }
