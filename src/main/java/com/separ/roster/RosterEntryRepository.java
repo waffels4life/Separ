@@ -11,15 +11,15 @@ public interface RosterEntryRepository extends JpaRepository<RosterEntry, Long> 
             select exists (
                 select 1
                 from roster_identities identity
-                join roster_entries entry
-                  on entry.id = identity.roster_entry_id
-                 and entry.assignment_id = identity.assignment_id
-                where entry.assignment_id = :assignmentId
+                join roster_entries re
+                  on re.id = identity.roster_entry_id
+                 and re.assignment_id = identity.assignment_id
+                where re.assignment_id = :assignmentId
             )
             """, nativeQuery = true)
     boolean hasLinkedStudents(@Param("assignmentId") Long assignmentId);
 
     @Modifying
-    @Query("delete from RosterEntry entry where entry.assignment.id = :assignmentId")
+    @Query("delete from RosterEntry roster where roster.assignment.id = :assignmentId")
     int deleteAllByAssignmentId(@Param("assignmentId") Long assignmentId);
 }
