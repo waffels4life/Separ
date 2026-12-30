@@ -1,12 +1,17 @@
 import '../styles/main.scss';
 import { loginWithEitaa } from './eitaa-auth';
 import { renderDashboard } from './dashboard';
+import { loginWithDevelopmentMock } from './dev-auth';
 
 const app = document.querySelector<HTMLDivElement>('#app');
 
 if (!app) {
   throw new Error('Application root element not found.');
 }
+
+const developmentLoginButton = import.meta.env.DEV
+  ? '<button class="button button--outline" type="button" data-development-login>ورود آزمایشی</button>'
+  : '';
 
 interface PublicAssignment {
   title: string;
@@ -82,6 +87,7 @@ app.innerHTML = `
       </nav>
 
       <a class="button button--outline header-login" href="#instructor" data-eitaa-login>ورود استاد</a>
+      ${developmentLoginButton}
     </header>
 
     <main>
@@ -187,6 +193,22 @@ if (publicAssignmentMatch) {
         button.removeAttribute('aria-busy');
       }
     });
+  });
+
+
+  const developmentLogin = document.querySelector<HTMLButtonElement>('[data-development-login]');
+
+  developmentLogin?.addEventListener('click', async () => {
+    developmentLogin.disabled = true;
+
+    try {
+      const instructor = await loginWithDevelopmentMock();
+      renderDashboard(instructor);
+    } catch (error: unknown) {
+      window.alert(error instanceof Error ? error.message : 'ورود آزمایشی انجام نشد.');
+    } finally {
+      developmentLogin.disabled = false;
+    }
   });
 }
 
