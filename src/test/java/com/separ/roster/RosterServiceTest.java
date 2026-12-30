@@ -43,6 +43,7 @@ class RosterServiceTest {
         instructor = mock(Instructor.class);
         when(instructor.getId()).thenReturn(7L);
         assignment = mock(Assignment.class);
+        when(assignment.getId()).thenReturn(11L);
         file = mock(MultipartFile.class);
 
         when(excelParser.parse(file)).thenReturn(List.of(
