@@ -236,6 +236,7 @@ function renderRosterStep(assignment: AssignmentResponse): void {
       }
 
       const result = await response.json() as RosterImportResponse;
+      const shareUrl = `${window.location.origin}/assignment/${encodeURIComponent(assignment.shareToken)}`;
       app!.innerHTML = `
         <div class="dashboard-shell">
           <header class="dashboard-header">
@@ -248,10 +249,32 @@ function renderRosterStep(assignment: AssignmentResponse): void {
               <h1>فهرست کلاس <em>دریافت شد.</em></h1>
               <p>تکلیف «${escapeHtml(assignment.title)}» با موفقیت ایجاد شد و اطلاعات ${result.imported} دانشجو ثبت شد.</p>
               <p class="dashboard-footnote">شناسهٔ تکلیف: ${result.assignmentId}</p>
+              <div class="share-panel">
+                <strong>لینک اختصاصی تکلیف</strong>
+                <p>این لینک را برای دانشجویان ارسال کنید.</p>
+                <div class="share-link-row">
+                  <input id="assignment-share-link" type="text" readonly value="${escapeHtml(shareUrl)}" aria-label="لینک اختصاصی تکلیف" />
+                  <button id="copy-assignment-link" class="button button--primary" type="button">کپی لینک</button>
+                </div>
+                <p id="share-copy-message" class="form-message" role="status" hidden></p>
+              </div>
             </section>
           </main>
         </div>
       `;
+
+      const copyButton = document.querySelector<HTMLButtonElement>('#copy-assignment-link');
+      const copyMessage = document.querySelector<HTMLParagraphElement>('#share-copy-message');
+      copyButton?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          if (copyMessage) showMessage(copyMessage, 'لینک تکلیف کپی شد.');
+        } catch {
+          const linkInput = document.querySelector<HTMLInputElement>('#assignment-share-link');
+          linkInput?.select();
+          if (copyMessage) showMessage(copyMessage, 'کپی خودکار ممکن نیست؛ لینک انتخاب شده را کپی کنید.', true);
+        }
+      });
     } catch (error: unknown) {
       showMessage(message, error instanceof Error ? error.message : 'بارگذاری فایل انجام نشد.', true);
       submitButton?.removeAttribute('disabled');
