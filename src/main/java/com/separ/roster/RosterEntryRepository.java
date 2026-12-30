@@ -10,10 +10,10 @@ public interface RosterEntryRepository extends JpaRepository<RosterEntry, Long> 
     @Query(value = """
             select exists (
                 select 1
-                from roster_identities identity
+                from roster_identities ri
                 join roster_entries re
-                  on re.id = identity.roster_entry_id
-                 and re.assignment_id = identity.assignment_id
+                  on re.id = ri.roster_entry_id
+                 and re.assignment_id = ri.assignment_id
                 where re.assignment_id = :assignmentId
             )
             """, nativeQuery = true)
